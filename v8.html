@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="StormWatch Remote">
+<meta name="theme-color" content="#1976D2">
+<title>StormWatch Remote</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--primary:#1976D2;--primary-light:#E3F2FD;--bg:#F5F7FA;--card:#FFFFFF;--text:#212121;--text2:#757575;--divider:#E0E0E0;--safe:#2E7D32;--warn:#F57C00;--danger:#C62828;--shadow:0 2px 8px rgba(0,0,0,0.12);--radius:16px;--radius-sm:12px}
+body{font-family:"Noto Sans Thai","Roboto",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;padding-bottom:20px}
+body.night-theme{background:#0D1117}
+body.night-theme .card,.night-theme .metric-card,.night-theme .storm-section{background:#161B22;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
+body.night-theme .metric-value,.night-theme .storm-big{color:#E0E0E0}
+.app-bar{background:var(--primary);color:#fff;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(25,118,210,0.4);transition:background 0.5s}
+.app-bar.night-bar{background:#1A237E}
+.app-bar-title{font-size:1.1rem;font-weight:600}
+.app-bar-right{display:flex;align-items:center;gap:5px}
+.app-bar-time{font-family:"Roboto",sans-serif;font-size:0.8rem;opacity:0.9}
+.badge{font-size:0.62rem;padding:2px 6px;border-radius:10px;font-weight:600}
+.badge-ok{background:rgba(255,255,255,0.25);color:#fff}
+.badge-err{background:#FFCDD2;color:#C62828}
+.badge-day{background:#FFF9C4;color:#F57F17}
+.badge-night{background:#E8EAF6;color:#1A237E}
+.badge-online{background:#E8F5E9;color:#2E7D32}
+.badge-offline{background:#FFEBEE;color:#C62828}
+.content{padding:16px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;transition:background 0.5s}
+.card-header{padding:16px 16px 8px;display:flex;align-items:center;gap:10px}
+.card-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.card-title{font-size:0.75rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px}
+.card-body{padding:0 16px 16px}
+.alert-chip{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:var(--radius);margin-bottom:12px;font-weight:600;font-size:0.95rem}
+.alert-0{background:#E8F5E9;color:var(--safe)}.alert-1{background:#E3F2FD;color:#1565C0}
+.alert-2{background:#FFF3E0;color:var(--warn)}.alert-3,.alert-4{background:#FFEBEE;color:var(--danger)}
+.alert-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;animation:pulse 2s infinite}
+.alert-0 .alert-dot{background:var(--safe)}.alert-1 .alert-dot{background:#1976D2}
+.alert-2 .alert-dot{background:var(--warn)}.alert-3 .alert-dot,.alert-4 .alert-dot{background:var(--danger)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(1.2)}}
+.offline-banner{background:#FFEBEE;border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:12px;font-size:0.8rem;color:#C62828;font-weight:500;display:none}
+.mode-banner{border-radius:var(--radius-sm);padding:8px 14px;margin-bottom:12px;font-size:0.8rem;font-weight:500}
+.mode-banner.day{background:#FFFDE7;color:#F57F17}
+.mode-banner.night{background:#E8EAF6;color:#1A237E}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.metric-card{background:#fff;border-radius:var(--radius-sm);padding:14px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:background 0.5s}
+.metric-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
+.metric-card.temp::before{background:linear-gradient(90deg,#FF7043,#FF5722)}
+.metric-card.hum::before{background:linear-gradient(90deg,#29B6F6,#0288D1)}
+.metric-card.pres::before{background:linear-gradient(90deg,#66BB6A,#388E3C)}
+.metric-card.storm::before{background:linear-gradient(90deg,#AB47BC,#7B1FA2)}
+.metric-label{font-size:0.65rem;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.metric-value{font-family:"Roboto",sans-serif;font-size:1.8rem;font-weight:700;color:var(--text);line-height:1}
+.metric-unit{font-size:0.7rem;color:var(--text2);margin-top:3px}
+.metric-sub{font-size:0.65rem;color:var(--primary);margin-top:2px;font-weight:500}
+.storm-section{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px;transition:background 0.5s}
+.storm-label{font-size:0.7rem;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px}
+.storm-index-row{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.storm-big{font-family:"Roboto",sans-serif;font-size:3.5rem;font-weight:700;line-height:1;min-width:80px}
+.storm-desc-text{font-size:0.85rem;font-weight:500}
+.storm-rain-time{font-size:0.75rem;color:var(--text2);margin-top:2px}
+.progress-track{height:8px;background:#EEEEEE;border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;transition:width 1s ease,background 0.5s ease}
+.progress-labels{display:flex;justify-content:space-between;font-size:0.6rem;color:var(--text2);margin-top:4px}
+.history-list{padding:0 16px 8px}
+.history-item{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--divider)}
+.history-item:last-child{border-bottom:none}
+.history-time{font-family:"Roboto",sans-serif;font-size:0.75rem;color:var(--text2);width:80px;flex-shrink:0}
+.history-bar{flex:1;height:6px;background:#EEEEEE;border-radius:3px;overflow:hidden;margin:0 12px}
+.history-fill{height:100%;border-radius:3px}
+.history-val{font-family:"Roboto",sans-serif;font-size:0.75rem;color:var(--text);font-weight:500;width:70px;text-align:right}
+.chart-wrap{padding:16px;height:220px;position:relative}
+.status-footer{text-align:center;padding:8px 16px;font-size:0.7rem;color:var(--text2)}
+.refresh-btn{display:block;width:calc(100% - 32px);margin:0 16px 12px;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-family:"Noto Sans Thai",sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer}
+.refresh-btn:active{background:#1565C0}
+</style>
+</head>
+<body id="body">
+
+<div class="app-bar" id="appbar">
+  <div class="app-bar-title">StormWatch <span style="font-size:0.7rem;opacity:0.7">Remote</span></div>
+  <div class="app-bar-right">
+    <span id="daynight-badge" class="badge badge-day">Day</span>
+    <span id="online-badge" class="badge badge-online">Online</span>
+    <div id="clock" class="app-bar-time">--:--</div>
+  </div>
+</div>
+
+<div class="content">
+  <div id="offline-banner" class="offline-banner">&#9888; ไม่มีข้อมูลใหม่ — ESP32 อาจออฟไลน์อยู่</div>
+  <div id="mode-banner" class="mode-banner day">&#9728; กลางวัน</div>
+
+  <div id="alert-banner" class="alert-chip alert-0">
+    <div class="alert-dot"></div>
+    <span id="alert-text">กำลังโหลด...</span>
+    <span id="rain-time" style="margin-left:auto;font-size:0.75rem;font-weight:400"></span>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card temp"><div class="metric-label">อุณหภูมิ</div><div class="metric-value" id="val-temp">--.-</div><div class="metric-unit">องศาเซลเซียส</div></div>
+    <div class="metric-card hum"><div class="metric-label">ความชื้น</div><div class="metric-value" id="val-hum">--.-</div><div class="metric-unit">เปอร์เซ็นต์</div></div>
+    <div class="metric-card pres"><div class="metric-label">ความดัน</div><div class="metric-value" id="val-pres">----</div><div class="metric-unit">hPa</div><div class="metric-sub" id="val-baseline">Baseline: ----</div></div>
+    <div class="metric-card storm"><div class="metric-label">Storm Index</div><div class="metric-value" id="val-storm">0</div><div class="metric-unit">คะแนน</div></div>
+  </div>
+
+  <div class="storm-section">
+    <div class="storm-label">Storm Index</div>
+    <div class="storm-index-row">
+      <div class="storm-big" id="storm-number">0</div>
+      <div><div class="storm-desc-text" id="storm-desc">กำลังโหลด...</div><div class="storm-rain-time" id="storm-rain"></div></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="storm-fill" style="width:0%;background:#2E7D32"></div></div>
+    <div class="progress-labels"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon" style="background:#E8F5E9">&#128200;</div><div class="card-title">กราฟความดัน (ล่าสุด 20 จุด)</div></div>
+    <div class="chart-wrap"><canvas id="pressureChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon" style="background:#FFF3E0">&#128337;</div><div class="card-title">ประวัติล่าสุด (จาก Cloud)</div></div>
+    <div class="history-list" id="history-list"><div style="padding:16px;color:var(--text2);font-size:0.85rem">กำลังโหลด...</div></div>
+  </div>
+
+  <button class="refresh-btn" onclick="fetchData()">&#8635; รีเฟรชข้อมูล</button>
+  <div class="status-footer" id="last-update">กำลังโหลด...</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// ===== SUPABASE CONFIG =====
+var SB_URL = "https://wodlrejxyvioqymbyali.supabase.co/rest/v1/sensor_data";
+var SB_KEY = "sb_publishable_9JxCBOvlrZVriWVolyWebQ_q0G3tK_L";
+
+var ALERT=[
+  {cls:"alert-0",text:"สภาพอากาศปกติ",    desc:"สภาพอากาศปกติ"},
+  {cls:"alert-1",text:"อากาศเปลี่ยนแปลง", desc:"อากาศเปลี่ยนแปลงเล็กน้อย"},
+  {cls:"alert-2",text:"เฝ้าระวัง",         desc:"อากาศแปรปรวน"},
+  {cls:"alert-3",text:"พายุระดับ 3",       desc:"เตรียมรับมือ!"},
+  {cls:"alert-4",text:"พายุรุนแรง!",       desc:"อยู่ในที่ปลอดภัย!"}
+];
+var COLORS=["#2E7D32","#1976D2","#F57C00","#C62828","#C62828"];
+
+function updateClock(){document.getElementById("clock").textContent=new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});}
+setInterval(updateClock,1000); updateClock();
+
+var ph=[],th=[];
+var ctx=document.getElementById("pressureChart").getContext("2d");
+var pc=new Chart(ctx,{
+  type:"line",
+  data:{labels:th,datasets:[{data:ph,borderColor:"#1976D2",backgroundColor:"rgba(25,118,210,0.08)",borderWidth:2.5,fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:"#1976D2",pointBorderColor:"#fff",pointBorderWidth:2}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#9E9E9E",font:{size:9}},grid:{color:"rgba(0,0,0,0.04)"}},y:{ticks:{color:"#9E9E9E",font:{size:9}},grid:{color:"rgba(0,0,0,0.04)"}}}}
+});
+
+function fetchData(){
+  fetch(SB_URL+"?select=*&order=created_at.desc&limit=20",{
+    headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY}
+  })
+  .then(function(r){return r.json();})
+  .then(function(rows){
+    if(!rows||rows.length===0){
+      document.getElementById("offline-banner").style.display="block";
+      document.getElementById("online-badge").className="badge badge-offline";
+      document.getElementById("online-badge").textContent="Offline";
+      return;
+    }
+
+    document.getElementById("offline-banner").style.display="none";
+    document.getElementById("online-badge").className="badge badge-online";
+    document.getElementById("online-badge").textContent="Online";
+
+    var latest=rows[0];
+    var isDayMode=latest.is_day!==false;
+    var level=latest.level||0;
+    var c=COLORS[level];
+
+    // Theme
+    var body=document.getElementById("body"),appbar=document.getElementById("appbar");
+    if(isDayMode){body.classList.remove("night-theme");appbar.classList.remove("night-bar");}
+    else{body.classList.add("night-theme");appbar.classList.add("night-bar");}
+
+    // Day/Night badge
+    var dnBadge=document.getElementById("daynight-badge");
+    var modeBanner=document.getElementById("mode-banner");
+    if(isDayMode){dnBadge.className="badge badge-day";dnBadge.textContent="Day";modeBanner.className="mode-banner day";modeBanner.innerHTML="&#9728; กลางวัน";}
+    else{dnBadge.className="badge badge-night";dnBadge.textContent="Night";modeBanner.className="mode-banner night";modeBanner.innerHTML="&#9790; กลางคืน";}
+
+    // Metrics
+    document.getElementById("val-temp").textContent=latest.temperature.toFixed(1);
+    document.getElementById("val-hum").textContent=latest.humidity.toFixed(1);
+    document.getElementById("val-pres").textContent=latest.pressure.toFixed(1);
+    document.getElementById("val-storm").textContent=latest.storm_index.toFixed(0);
+
+    // Storm
+    document.getElementById("storm-number").textContent=latest.storm_index.toFixed(0);
+    document.getElementById("storm-number").style.color=c;
+    document.getElementById("storm-fill").style.width=latest.storm_index+"%";
+    document.getElementById("storm-fill").style.background=c;
+    document.getElementById("storm-desc").textContent=ALERT[level].desc;
+    document.getElementById("storm-desc").style.color=c;
+    document.getElementById("storm-rain").textContent=latest.rain_prob>40?"โอกาสฝน: "+latest.rain_prob.toFixed(0)+"%":"";
+
+    // Alert banner
+    var bn=document.getElementById("alert-banner");
+    bn.className="alert-chip "+ALERT[level].cls;
+    document.getElementById("alert-text").textContent=ALERT[level].text;
+    document.getElementById("rain-time").textContent=latest.rain_prob>40?"ฝน "+latest.rain_prob.toFixed(0)+"%":"";
+
+    // Chart
+    ph=[]; th=[];
+    var chartRows=rows.slice().reverse();
+    chartRows.forEach(function(row){
+      ph.push(row.pressure);
+      var d=new Date(row.created_at);
+      th.push(d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}));
+    });
+    pc.update();
+
+    // History
+    var hl=document.getElementById("history-list");
+    hl.innerHTML="";
+    var maxP=Math.max.apply(null,rows.map(function(x){return x.pressure;}));
+    var minP=Math.min.apply(null,rows.map(function(x){return x.pressure;}));
+    rows.forEach(function(row){
+      var pct=maxP===minP?50:((row.pressure-minP)/(maxP-minP)*100);
+      var sc=COLORS[row.level||0];
+      var d=new Date(row.created_at);
+      var timeStr=d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});
+      var dateStr=d.toLocaleDateString("th-TH",{day:"2-digit",month:"2-digit"});
+      hl.innerHTML+='<div class="history-item"><span class="history-time">'+dateStr+' '+timeStr+'</span><div class="history-bar"><div class="history-fill" style="width:'+pct+'%;background:'+sc+'"></div></div><span class="history-val">'+row.pressure.toFixed(1)+' hPa | Lv'+row.level+'</span></div>';
+    });
+
+    // Last update
+    var lastTime=new Date(latest.created_at);
+    var diffMin=Math.round((new Date()-lastTime)/60000);
+    var diffStr=diffMin<1?"เมื่อสักครู่":diffMin+" นาทีที่แล้ว";
+    document.getElementById("last-update").textContent="ข้อมูลล่าสุด: "+diffStr+" | อัปเดตหน้า: "+new Date().toLocaleTimeString("th-TH");
+
+    // ถ้าข้อมูลเก่ากว่า 5 นาที = ESP32 อาจออฟไลน์
+    if(diffMin>5){
+      document.getElementById("offline-banner").style.display="block";
+      document.getElementById("offline-banner").textContent="&#9888; ข้อมูลเก่า "+diffMin+" นาที — ESP32 อาจออฟไลน์";
+      document.getElementById("online-badge").className="badge badge-offline";
+      document.getElementById("online-badge").textContent="Offline "+diffMin+"m";
+    }
+  })
+  .catch(function(err){
+    document.getElementById("offline-banner").style.display="block";
+    document.getElementById("online-badge").className="badge badge-offline";
+    document.getElementById("online-badge").textContent="Error";
+    console.error(err);
+  });
+}
+
+fetchData();
+setInterval(fetchData, 30000); // รีเฟรชทุก 30 วิ
+</script>
+</body>
+</html>
